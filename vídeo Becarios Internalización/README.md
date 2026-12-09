@@ -1,54 +1,31 @@
-# Remotion video
+# Vídeo resumen · Becas de Internacionalización (INFO Región de Murcia)
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+Pieza vertical 1080×1920, 30 fps, ~59 s. Composición Remotion: `BecariosInternalizacion`.
 
-Welcome to your Remotion project!
+## Estructura
+1. Ambiente de apertura (banner "Becas · Invierte en talento", entrega, prensa) + título.
+2. Helena Martínez López-Pacheco — Dubái, Emiratos Árabes Unidos
+3. Ana Seva Escolar — Toronto, Canadá
+4. Luis de Juan de la Peña — Bogotá, Colombia
+5. María González Ramón — Chicago, Estados Unidos (dos fragmentos unidos con corte con zoom)
+6. Pablo Marín Martínez — São Paulo, Brasil
+7. Foto de familia + cierre "Invierte en talento · Instituto de Fomento de la Región de Murcia".
 
-## Commands
+Entre entrevistas se intercalan planos recurso (con zoom suave) del evento.
 
-**Install Dependencies**
+## Archivos
+- `src/timeline.ts` — orden y duración de cada plano, textos de los rótulos.
+- `src/Rotulo.tsx` — rótulo verde INFO `#b8d437`, texto blanco.
+- `src/Titulos.tsx` — título de apertura y cierre.
+- `src/BecariosVideo.tsx` — montaje y mezcla (música 0.5 en recursos, 0.1 bajo testimonios).
+- `public/clips/` — fragmentos recortados del material original.
+- `public/musica.mp3` — base musical original generada para la pieza (sustituible por una pista con licencia).
 
-```console
-npm i --loglevel=error
+Tipografía: se usa Avenir si está instalada; si no, Nunito Sans (incluida, licencia OFL).
+
+## Uso
+```bash
+npm i
+npm run dev            # Remotion Studio
+npx remotion render BecariosInternalizacion out/video.mp4
 ```
-
-**Start Preview**
-
-```console
-npm run dev
-```
-
-**Render video**
-
-```console
-npx remotion render
-```
-
-**Upgrade Remotion**
-
-```console
-npx remotion upgrade
-```
-
-## Docs
-
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
-
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
