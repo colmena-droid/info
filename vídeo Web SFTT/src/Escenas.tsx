@@ -382,13 +382,13 @@ export const Cierre: React.FC = () => {
     { t: "Innovación.", c: C.naranja },
     { t: "Transferencia.", c: C.verde },
   ];
-  const sub = entra(frame, 64, 20);
-  const cta = pop(frame, fps, 84);
-  const latido = 1 + 0.025 * Math.max(0, Math.sin((frame - 110) / 7)) * (frame > 110 ? 1 : 0);
-  const logo = entra(frame, 104, 20);
+  const sub = entra(frame, 104, 18);
+  const cta = pop(frame, fps, 148);
+  const latido = 1 + 0.025 * Math.max(0, Math.sin((frame - 175) / 7)) * (frame > 175 ? 1 : 0);
+  const logo = entra(frame, 120, 20);
   return (
     <Escena dur={dur} sinSalida>
-      <Titular top={190} size={100} delay={4} lineas={palabras.map((w) => <span style={{ color: w.c }}>{w.t}</span>)} />
+      <Titular top={190} size={100} delays={[4, 38, 69]} lineas={palabras.map((w) => <span style={{ color: w.c }}>{w.t}</span>)} />
       <Circulo x={540} y={1060} r={400} color={C.tintVerde} delay={10} />
       <Respira dur={dur} a={1.04} origen="50% 50%">
         <Entra delay={12} x={150} y={700} dy={160}>

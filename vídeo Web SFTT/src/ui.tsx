@@ -14,7 +14,8 @@ export const Titular: React.FC<{
   size?: number;
   top?: number;
   align?: "left" | "center";
-}> = ({ lineas, delay = 4, size = 100, top = 250, align = "left" }) => {
+  delays?: number[]; // retardo propio por línea (p. ej. sincronizado con la voz)
+}> = ({ lineas, delay = 4, size = 100, top = 250, align = "left", delays }) => {
   const frame = useCurrentFrame();
   return (
     <div
@@ -33,7 +34,7 @@ export const Titular: React.FC<{
       }}
     >
       {lineas.map((l, i) => {
-        const p = entra(frame, delay + i * 5, 20);
+        const p = entra(frame, delays ? delays[i] : delay + i * 5, delays ? 14 : 20);
         return (
           <div key={i} style={{ overflow: "hidden", paddingBottom: size * 0.08, marginBottom: -size * 0.08 }}>
             <div style={{ transform: `translateY(${(1 - p) * 110}%)`, opacity: Math.min(1, p * 1.6) }}>{l}</div>

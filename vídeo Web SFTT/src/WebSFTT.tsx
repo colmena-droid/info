@@ -1,9 +1,9 @@
 import React from "react";
-import { AbsoluteFill, Series } from "remotion";
+import { AbsoluteFill, Audio, Sequence, Series, staticFile } from "remotion";
 import "./fonts";
 import { Apertura, Centros, Cierre, Formacion, Jornadas, Recursos, Transferencia } from "./Escenas";
 import { C } from "./theme";
-import { ESCENAS } from "./timeline";
+import { ESCENAS, VOZ, VOZ_OFFSET } from "./timeline";
 import { Puntos } from "./ui";
 
 export const WebSFTT: React.FC = () => (
@@ -32,5 +32,13 @@ export const WebSFTT: React.FC = () => (
       </Series.Sequence>
     </Series>
     <Puntos />
+    {VOZ.map((k, i) => {
+      const inicio = VOZ.slice(0, i).reduce((a, n) => a + ESCENAS[n], 0);
+      return (
+        <Sequence key={k} from={inicio + VOZ_OFFSET} layout="none">
+          <Audio src={staticFile(`voz/${i + 1}-${k}.mp3`)} />
+        </Sequence>
+      );
+    })}
   </AbsoluteFill>
 );
