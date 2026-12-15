@@ -1,6 +1,6 @@
 # Whoosh sutil sintetizado (ruido filtrado con barrido de frecuencia y paneo L->R)
 import numpy as np, wave, sys
-SR=48000; DUR=3.0; N=int(SR*DUR)
+SR=48000; DUR=6.0; N=int(SR*DUR)
 rng=np.random.default_rng(7)
 t=np.arange(N)/SR
 def smooth(x): return x*x*(3-2*x)
@@ -27,8 +27,8 @@ def event(t0,tp,t1,f0,f1,p0,p1,gain):
     pan=p0+(p1-p0)*k
     l=s*np.cos((pan+1)*np.pi/4); r=s*np.sin((pan+1)*np.pi/4)
     return l,r
-l1,r1=event(0.02,0.85,1.65,220,1300,-0.7,0.6,1.0)
-l2,r2=event(2.18,2.62,3.0,320,1900,-0.4,0.85,0.85)
+l1,r1=event(0.05,1.7,3.25,200,1200,-0.7,0.6,1.0)
+l2,r2=event(4.35,5.25,6.0,300,1700,-0.4,0.85,0.85)
 L=l1+l2; R=r1+r2
 # fundido final para que no haya clic
 fade=np.ones(N); fade[-int(0.03*SR):]=np.linspace(1,0,int(0.03*SR)); L*=fade; R*=fade

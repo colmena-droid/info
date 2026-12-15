@@ -1,8 +1,8 @@
 export const FPS = 25;
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
-/** Duración de la entradilla: 3 s. */
-export const INTRO_FRAMES = 75;
+/** Duración de la entradilla: 6 s. */
+export const INTRO_FRAMES = 150;
 
 export const NAVY = "#253f5d";
 

@@ -35,17 +35,19 @@ export type EntradillaProps = {
   fondoBlanco: boolean;
 };
 
-// ---- Tiempos (fotogramas a 25 fps) ----
+// ---- Tiempos (fotogramas a 25 fps; total 150 = 6 s) ----
 const T = {
   lineStart: 0,
-  lineEnd: 38, // 1,52 s: recorrido completo
-  info: 9,
-  sep: 13,
-  symbol: [14, 34] as const,
-  word: 21,
-  msr: 30,
-  exitStart: 56, // 2,24 s: la línea sigue y abre el vídeo
-  exitEnd: 75,
+  lineEnd: 76, // 3,04 s: recorrido completo
+  info: 18,
+  sep: 26,
+  symbol: [28, 66] as const,
+  word: 42,
+  wordStagger: 4,
+  msr: 56,
+  msrStagger: 6,
+  exitStart: 110, // 4,40 s: la línea sigue y abre el vídeo
+  exitEnd: 148, // 5,92 s: vídeo abierto del todo; no ocurre nada más
 };
 
 /** Distancia (px) entre la cola de la línea y el borde que abre el vídeo. */
@@ -98,10 +100,10 @@ const Logo: React.FC<{ frame: number }> = ({ frame }) => {
     interpolate(frame, [start, start + dur], [0, 1], { ...clamp, easing: out });
 
   // INFO
-  const fP = p(T.info, 12);
-  const dotP = p(T.info + 4, 9);
+  const fP = p(T.info, 22);
+  const dotP = p(T.info + 8, 16);
   // Separador
-  const sepP = p(T.sep, 11);
+  const sepP = p(T.sep, 20);
   const sepBox = getBoundingBox(SEP[0]);
   const sepCy = (sepBox.y1 + sepBox.y2) / 2;
   // Símbolo: se dibuja siguiendo su propio trazo
@@ -150,7 +152,7 @@ const Logo: React.FC<{ frame: number }> = ({ frame }) => {
       {/* WAYKUP: cada letra emerge desde la línea base */}
       <g clipPath="url(#wordclip)" fill="#253f5d">
         {letters.map((d, i) => {
-          const lp = p(T.word + i * 2, 11);
+          const lp = p(T.word + i * T.wordStagger, 20);
           return <path key={i} d={d} transform={`translate(0 ${(1 - lp) * 52})`} />;
         })}
       </g>
@@ -158,7 +160,7 @@ const Logo: React.FC<{ frame: number }> = ({ frame }) => {
       {/* MURCIA / STARTUP / REGION */}
       <g fill="#253f5d">
         {msrRows.map((row, i) => {
-          const rp = p(T.msr + i * 3, 10);
+          const rp = p(T.msr + i * T.msrStagger, 18);
           return (
             <g key={i} opacity={rp} transform={`translate(${(1 - rp) * -8} 0)`}>
               {row.map((d, j) => (
@@ -194,27 +196,47 @@ export const Entradilla: React.FC<EntradillaProps> = ({
   const headX = head;
 
   // Apertura del vídeo: borde a 45º (como los tramos diagonales de la línea)
-  // que avanza pegado detrás de la cola de la línea, de modo que es la propia
-  // línea la que "abre" el plano. Al final una barrida suave completa el cuadro.
+  // que avanza pegado detrás de la cola, de modo que es la propia línea la que
+  // "abre" el plano. En el último tramo el borde se adelanta a la cola para que
+  // el blanco desaparezca mientras la línea aún está en cuadro: la línea sale
+  // ya sobre el vídeo y, al terminar, no queda ningún barrido ni cierre.
+  const [sU, sR] = useMemo(() => {
+    // Longitud del trazado al llegar a la U y a mitad del tramo vertical final.
+    let u = 0;
+    let r = 0;
+    for (let s = 0; s <= L; s += 2) {
+      const q = getPointAtLength(LINE_D, s);
+      if (!q) continue;
+      if (!u && q.x >= 1268 && q.y >= 690) u = s;
+      if (!r && q.x >= 1665 && q.y <= 560) r = s;
+    }
+    return [u, r];
+  }, [L]);
   const wipe = useMemo(() => {
-    let tied = -Infinity;
+    if (frame < T.exitStart) return -HEIGHT - 40;
+    let e = -Infinity;
     for (let f = T.exitStart; f <= frame; f++) {
       const p = interpolate(f, [T.exitStart, T.exitEnd], [0, 1], { ...clamp, easing: exit });
-      const pt = getPointAtLength(LINE_D, Math.min(L * p, L - 0.01));
-      // Al principio el borde va más retrasado para no abrir antes de tiempo.
-      const gap = interpolate(p, [0, 0.45], [720, WIPE_GAP], clamp);
-      if (pt) tied = Math.max(tied, pt.x + pt.y - HEIGHT - gap);
+      const s = Math.min(L * p, L - 0.01);
+      const pt = getPointAtLength(LINE_D, s);
+      if (!pt) continue;
+      // Al principio el borde va más retrasado para no abrir antes de tiempo;
+      // en la U se adelanta hasta dejar el cuadro abierto.
+      const gap =
+        s < sU
+          ? interpolate(p, [0, 0.45], [720, WIPE_GAP], clamp)
+          : interpolate(s, [sU, sR], [WIPE_GAP, -1000], {
+              ...clamp,
+              easing: Easing.bezier(0.4, 0, 0.6, 1),
+            });
+      e = Math.max(e, pt.x + pt.y - HEIGHT - gap);
     }
-    const sweep = interpolate(frame, [T.exitStart + 4, T.exitEnd], [-HEIGHT - 40, WIDTH + 40], {
-      ...clamp,
-      easing: Easing.bezier(0.7, 0, 0.35, 1),
-    });
-    return frame < T.exitStart ? -HEIGHT - 40 : Math.max(tied, sweep);
-  }, [frame, L]);
+    return Math.min(e, WIDTH + 40);
+  }, [frame, L, sU, sR]);
   const plate = `M ${wipe} ${HEIGHT} L ${wipe + HEIGHT} 0 L ${WIDTH + HEIGHT + 200} 0 L ${WIDTH + HEIGHT + 200} ${HEIGHT} Z`;
 
   // El plano entra con un ligero acercamiento que se asienta.
-  const zoom = interpolate(frame, [T.exitStart, T.exitEnd + 25], [1.08, 1], {
+  const zoom = interpolate(frame, [T.exitStart, T.exitEnd], [1.06, 1], {
     ...clamp,
     easing: Easing.bezier(0.2, 0.6, 0.3, 1),
   });
