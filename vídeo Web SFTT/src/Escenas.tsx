@@ -174,7 +174,7 @@ export const Jornadas: React.FC = () => {
   return (
     <Escena dur={dur}>
       <Antetitulo texto="JORNADAS" color={C.naranja} />
-      <Titular top={240} delay={3} lineas={["Consulta las", "próximas", <span style={{ color: C.naranja }}>jornadas</span>]} />
+      <Titular top={240} delay={3} lineas={["Consulta y", "apúntate a las", <span style={{ color: C.naranja }}>jornadas</span>]} />
       <FondoTarjeta top={640} height={1180} tint={C.tintNaranja} circulo={C.naranja} cx={830} cy={330} r={300} delay={4} />
       <Respira dur={dur} a={1.03}>
         <Entra delay={10} x={230} y={720} dx={160} dy={0}>
